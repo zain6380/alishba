@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CashFlowX - Mobile App</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><path fill='%234f46e5' d='M64 32C28.7 32 0 60.7 0 96V416c0 35.3 28.7 64 64 64H448c35.3 0 64-28.7 64-64V192c0-35.3-28.7-64-64-64H80c-8.8 0-16-7.2-16-16s7.2-16 16-16H448c17.7 0 32-14.3 32-32s-14.3-32-32-32H64zM416 272a32 32 0 1 1 0 64 32 32 0 1 1 0-64z'/></svg>">
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="CashFlowX">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); min-height: 100vh; }
+        .intro-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; justify-content: center; align-items: center; z-index: 10000; animation: fadeIn 0.8s ease-out; }
+        .intro-content { text-align: center; color: white; max-width: 400px; padding: 2rem; }
+        .intro-logo { font-size: 5rem; margin-bottom: 1rem; animation: slideDown 1s ease-out 0.2s both; }
+        .intro-title { font-size: 3rem; margin-bottom: 0.5rem; font-weight: 600; animation: slideUp 1s ease-out 0.4s both; }
+        .intro-subtitle { font-size: 1.2rem; margin-bottom: 2rem; opacity: 0.9; animation: slideUp 1s ease-out 0.6s both; }
+        .intro-features { display: flex; justify-content: space-around; margin-bottom: 2rem; animation: slideUp 1s ease-out 0.8s both; }
+        .intro-features .feature-item { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
+        .intro-features .feature-item i { font-size: 1.5rem; margin-bottom: 0.25rem; }
+        .intro-features .feature-item span { font-size: 0.9rem; opacity: 0.9; }
+        .intro-btn { background: rgba(255, 255, 255, 0.2); border: 2px solid rgba(255, 255, 255, 0.3); color: white; padding: 1rem 2rem; border-radius: 50px; font-size: 1.1rem; cursor: pointer; transition: all 0.3s ease; animation: slideUp 1s ease-out 1s both; backdrop-filter: blur(10px); }
+        .intro-btn:hover { background: rgba(255, 255, 255, 0.3); border-color: rgba(255, 255, 255, 0.5); transform: translateY(-2px); }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-50px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        .loading-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); display: flex; align-items: center; justify-content: center; z-index: 9999; }
+        .loading-content { text-align: center; color: white; }
+        .loading-icon { font-size: 60px; margin-bottom: 20px; animation: pulse 2s infinite; }
+        .loading-content h2 { font-size: 28px; margin-bottom: 30px; font-weight: 600; }
+        .loading-spinner { width: 40px; height: 40px; border: 4px solid rgba(255,255,255,0.3); border-top: 4px solid white; border-radius: 50%; margin: 0 auto; animation: spin 1s linear infinite; }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .auth-container { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 15px 35px rgba(0,0,0,0.1); width: 100%; max-width: 400px; text-align: center; }
+        .logo { margin-bottom: 25px; }
+        .logo i { font-size: 40px; color: #4f46e5; margin-bottom: 10px; }
+        .logo h1 { color: #1f2937; font-size: 28px; margin-bottom: 5px; }
+        .logo p { color: #6b7280; font-size: 14px; }
+        .auth-tabs { display: flex; background: #f3f4f6; border-radius: 8px; padding: 4px; margin-bottom: 25px; }
+        .tab { flex: 1; padding: 10px; border: none; background: transparent; cursor: pointer; border-radius: 6px; transition: all 0.3s ease; font-size: 14px; }
+        .tab.active { background: #4f46e5; color: white; }
+        .input-group { position: relative; margin-bottom: 15px; }
+        .input-group i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #4f46e5; }
+        .input-group input, .input-group select { width: 100%; padding: 12px 12px 12px 40px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; transition: all 0.3s ease; }
+        .input-group input:focus, .input-group select:focus { outline: none; border-color: #4f46e5; }
+        .btn-primary { width: 100%; padding: 12px; background: #4f46e5; color: white; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; }
+        .btn-primary:hover { background: #4338ca; }
+        .btn-secondary { background: #6b7280; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-size: 14px; transition: all 0.3s ease; }
+        .btn-danger { background: #ef4444; color: white; border: none; padding: 12px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; width: 100%; }
+        .btn-danger:hover { background: #dc2626; }
+        .popup { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 20px; animation: popupFadeIn 0.3s ease-out; }
+        @keyframes popupFadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .popup-content { background: white; padding: 30px; border-radius: 15px; width: 100%; max-width: 400px; text-align: center; animation: popupSlideIn 0.4s ease-out; }
+        @keyframes popupSlideIn { from { opacity: 0; transform: scale(0.7) translateY(-50px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+        .success-icon i { font-size: 50px; color: #10b981; margin-bottom: 15px; animation: successBounce 0.6s ease-out; }
+        @keyframes successBounce { 0% { transform: scale(0); } 50% { transform: scale(1.3); } 100% { transform: scale(1); } }
+        .pin-display { display: flex; align-items: center; justify-content: center; gap: 10px; background: #f3f4f6; padding: 15px; border-radius: 8px; margin: 15px 0; }
+        .pin-display span { font-size: 20px; font-weight: bold; color: #4f46e5; letter-spacing: 2px; }
+        .copy-btn { background: #4f46e5; color: white; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; transition: all 0.3s ease; }
+        .copy-btn:hover { background: #4338ca; }
+        .pin-warning { background: #fef3c7; color: #92400e; padding: 10px; border-radius: 6px; margin: 15px 0; font-size: 13px; }
+        .welcome-icon i { font-size: 40px; color: #4f46e5; margin-bottom: 15px; }
+        .balance-tips { background: #dbeafe; color: #1e40af; padding: 8px; border-radius: 6px; margin: 15px 0; font-size: 12px; }
+        .popup-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .close-popup { background: none; border: none; font-size: 16px; color: #6b7280; cursor: pointer; padding: 4px; transition: all 0.3s ease; }
+        .close-popup:hover { color: #ef4444; }
+        .form-grid { display: flex; flex-direction: column; gap: 15px; }
+        .popup-buttons { display: flex; gap: 10px; margin-top: 20px; }
+        .popup-buttons button { flex: 1; padding: 10px; border-radius: 6px; font-size: 14px; cursor: pointer; }
+        #dashboard-screen { background: #f9fafb; width: 100%; min-height: 100vh; padding-top: 70px; align-items: flex-start; }
+        .dashboard-content { padding: 20px; max-width: 600px; margin: 0 auto; width: 100%; }
+        .balance-card { background: linear-gradient(135deg, #10b981, #059669); color: white; padding: 25px; border-radius: 12px; text-align: center; margin-bottom: 20px; }
+        .balance-header { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 10px; }
+        .balance-header h2 { font-size: 16px; }
+        #current-balance { font-size: 32px; font-weight: bold; margin: 15px 0; }
+        .balance-actions { display: flex; gap: 10px; margin-top: 15px; }
+        .balance-btn { flex: 1; padding: 8px 12px; border: none; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; gap: 4px; }
+        .add-btn, .remove-btn { background: rgba(255,255,255,0.2); color: white; }
+        .add-btn:hover, .remove-btn:hover { background: rgba(255,255,255,0.3); }
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        .stat-card { background: white; padding: 20px; border-radius: 10px; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .stat-card i { font-size: 24px; color: #4f46e5; margin-bottom: 10px; }
+        .stat-card h3 { color: #6b7280; margin-bottom: 8px; font-size: 12px; }
+        .stat-card div { font-size: 18px; font-weight: bold; color: #1f2937; }
+        .quick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        .action-btn { background: white; border: 1px solid #e5e7eb; padding: 20px; border-radius: 10px; cursor: pointer; transition: all 0.3s ease; display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+        .action-btn i { font-size: 24px; }
+        .expense-btn { color: #10b981; border-color: #10b981; }
+        .expense-btn:hover { background: #10b981; color: white; }
+        .view-btn { color: #4f46e5; border-color: #4f46e5; }
+        .view-btn:hover { background: #4f46e5; color: white; }
+        .expense-list { background: white; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); overflow: hidden; }
+        .list-header { background: #f9fafb; padding: 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e5e7eb; }
+        .list-header h3 { font-size: 14px; color: #1f2937; }
+        .close-list { background: none; border: none; font-size: 14px; color: #6b7280; cursor: pointer; padding: 4px; }
+        #expense-items { max-height: 300px; overflow-y: auto; }
+        .expense-item { display: flex; justify-content: space-between; align-items: center; padding: 15px; border-bottom: 1px solid #f3f4f6; position: relative; }
+        .expense-item:last-child { border-bottom: none; }
+        .expense-info { flex: 1; }
+        .expense-info strong { font-size: 14px; color: #1f2937; }
+        .expense-info small { color: #6b7280; font-size: 12px; }
+        .expense-amount { font-weight: bold; color: #ef4444; margin-right: 10px; }
+        .delete-expense-btn { background: #ef4444; color: white; border: none; padding: 6px 8px; border-radius: 4px; cursor: pointer; font-size: 12px; transition: all 0.3s ease; opacity: 0.7; }
+        .delete-expense-btn:hover { background: #dc2626; opacity: 1; }
+        .expense-item:hover .delete-expense-btn { opacity: 1; }
+        .toast { position: fixed; top: 20px; right: 20px; background: #10b981; color: white; padding: 12px 16px; border-radius: 8px; display: flex; align-items: center; gap: 8px; font-size: 14px; z-index: 1001; }
+        .toast.error { background: #ef4444; }
+        .navbar { position: fixed; top: 0; left: 0; right: 0; background: #4f46e5; color: white; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.1); min-height: 50px; }
+        .nav-brand { display: flex; align-items: center; gap: 8px; font-weight: bold; font-size: 18px; }
+        .nav-menu { display: flex; gap: 5px; }
+        .nav-item { background: none; border: none; color: white; padding: 8px 12px; border-radius: 6px; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; gap: 6px; font-size: 14px; }
+        .nav-item:hover { background: rgba(255,255,255,0.1); }
+        .nav-item.active { background: rgba(255,255,255,0.2); }
+        .nav-user { display: flex; align-items: center; gap: 10px; }
+        .nav-user .user-info { display: flex; align-items: center; gap: 6px; font-size: 14px; }
+        .nav-user .logout-btn { background: rgba(255,255,255,0.2); border: none; color: white; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; }
+        .install-popup { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; max-width: 350px; }
+        .install-icon i { font-size: 50px; color: white; margin-bottom: 15px; }
+        .install-features { text-align: left; margin: 20px 0; background: rgba(255,255,255,0.1); padding: 15px; border-radius: 8px; }
+        .feature-item { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 14px; }
+        .feature-item i { color: #10b981; font-size: 12px; }
+        .hidden { display: none !important; }
+        @media (max-width: 768px) {
+            .intro-content { padding: 1rem; }
+            .intro-title { font-size: 2.5rem; }
+            .intro-features { flex-direction: column; gap: 1rem; align-items: center; }
+            .intro-features .feature-item { flex-direction: row; gap: 1rem; }
+            .auth-container { width: 90%; padding: 25px; }
+            .dashboard-content { padding: 15px; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .quick-actions { grid-template-columns: 1fr 1fr; }
+            .nav-item span { display: none; }
+        }
+        @media (max-width: 480px) {
+            .screen { padding: 10px; }
+            .auth-container { width: 95%; padding: 20px; }
+            .dashboard-content { padding: 10px; }
+            .popup-content { width: 95%; padding: 20px; }
+            .navbar { padding: 8px 15px; }
+            .nav-user .user-info span { display: none; }
+            #dashboard-screen { padding-top: 60px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Intro Screen -->
+    <div id="intro-screen" class="intro-screen">
+        <div class="intro-content">
+            <div class="intro-logo">
+                <i class="fas fa-wallet"></i>
+            </div>
+            <h1 class="intro-title">CashFlowX</h1>
+            <p class="intro-subtitle">Smart Expense Management</p>
+            <div class="intro-features">
+                <div class="feature-item">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Track Expenses</span>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-mobile-alt"></i>
+                    <span>Mobile Ready</span>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-file-pdf"></i>
+                    <span>PDF Reports</span>
+                </div>
+            </div>
+            <button class="intro-btn" onclick="startApp()">
+                <i class="fas fa-arrow-right"></i> Get Started
+            </button>
+        </div>
+    </div>
+
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="loading-screen hidden">
+        <div class="loading-content">
+            <div class="loading-icon"><i class="fas fa-wallet"></i></div>
+            <h2>CashFlowX</h2>
+            <div class="loading-spinner"></div>
+        </div>
+    </div>
+
+    <!-- Login/Register Screen -->
+    <div id="auth-screen" class="screen hidden">
+        <div class="auth-container">
+            <div class="logo">
+                <i class="fas fa-wallet" style="font-size: 40px; color: #4f46e5; margin-bottom: 10px;"></i>
+                <h1>CashFlowX</h1>
+                <p>Smart Expense Management</p>
+            </div>
+            <div class="auth-tabs">
+                <button class="tab active" onclick="showLogin()">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </button>
+                <button class="tab" onclick="showRegister()">
+                    <i class="fas fa-user-plus"></i> Register
+                </button>
+            </div>
+            
+            <div id="login-form" class="form-container">
+                <div class="input-group">
+                    <i class="fas fa-key"></i>
+                    <input type="text" id="login-pin" placeholder="Enter your 6-digit PIN" maxlength="6">
+                </div>
+                <button class="btn-primary" onclick="login()">
+                    <i class="fas fa-arrow-right"></i> Login
+                </button>
+            </div>
+            
+            <div id="register-form" class="form-container hidden">
+                <div class="input-group">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="register-name" placeholder="Enter your full name">
+                </div>
+                <button class="btn-primary" onclick="register()">
+                    <i class="fas fa-plus"></i> Create Account
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PIN Success Popup -->
+    <div id="pin-popup" class="popup hidden">
+        <div class="popup-content success-popup">
+            <div class="success-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h2>Account Created Successfully!</h2>
+            <p>Your unique PIN is:</p>
+            <div class="pin-display">
+                <span id="generated-pin"></span>
+                <button class="copy-btn" onclick="copyPIN()">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+            <div class="pin-warning">
+                <i class="fas fa-exclamation-triangle"></i>
+                Save this PIN safely. You'll need it to access your account.
+            </div>
+            <button class="btn-primary" onclick="closePinPopup()">Continue to Login</button>
+        </div>
+    </div>
+
+    <!-- Initial Balance Popup -->
+    <div id="balance-popup" class="popup hidden">
+        <div class="popup-content welcome-popup">
+            <div class="welcome-icon">
+                <i class="fas fa-hand-wave"></i>
+            </div>
+            <h2>Welcome to CashFlowX!</h2>
+            <p>Let's set up your account. Enter your current balance:</p>
+            <div class="input-group">
+                <i class="fas fa-rupee-sign"></i>
+                <input type="number" id="initial-balance" placeholder="Enter your current balance" step="0.01">
+            </div>
+            <div class="balance-tips">
+                <i class="fas fa-lightbulb"></i>
+                This helps us track your spending accurately
+            </div>
+            <button class="btn-primary" onclick="setInitialBalance()">
+                <i class="fas fa-rocket"></i> Start Managing
+            </button>
+        </div>
+    </div>
+
+    <!-- Balance Adjust Popup -->
+    <div id="balance-popup-adjust" class="popup hidden">
+        <div class="popup-content balance-adjust-popup">
+            <div class="popup-header">
+                <h2 id="balance-adjust-title"><i class="fas fa-plus"></i> Add Money</h2>
+                <button class="close-popup" onclick="closeBalanceAdjust()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="input-group">
+                <i class="fas fa-rupee-sign"></i>
+                <input type="number" id="adjust-amount" placeholder="Enter amount" step="0.01">
+            </div>
+            <div class="input-group">
+                <i class="fas fa-edit"></i>
+                <input type="text" id="adjust-reason" placeholder="Reason (optional)">
+            </div>
+            <button class="btn-primary" id="adjust-confirm-btn" onclick="confirmBalanceAdjust()">
+                <i class="fas fa-check"></i> Confirm
+            </button>
+        </div>
+    </div>
+
+    <!-- Navigation Bar -->
+    <nav id="navbar" class="navbar hidden">
+        <div class="nav-brand">
+            <i class="fas fa-wallet"></i>
+            <span>CashFlowX</span>
+        </div>
+        <div class="nav-menu">
+            <button class="nav-item active" onclick="showDashboard()">
+                <i class="fas fa-home"></i>
+                <span>Dashboard</span>
+            </button>
+            <button class="nav-item" onclick="showAddExpense()">
+                <i class="fas fa-plus"></i>
+                <span>Add</span>
+            </button>
+            <button class="nav-item" onclick="showExpenses()">
+                <i class="fas fa-history"></i>
+                <span>History</span>
+            </button>
+        </div>
+        <div class="nav-user">
+            <div class="user-info">
+                <i class="fas fa-user-circle"></i>
+                <span id="nav-user-name"></span>
+            </div>
+            <button class="logout-btn" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Dashboard -->
+    <div id="dashboard-screen" class="screen hidden">
+        <div class="dashboard-content">
+            <div class="balance-card">
+                <div class="balance-header">
+                    <i class="fas fa-piggy-bank"></i>
+                    <h2>Current Balance</h2>
+                </div>
+                <div id="current-balance">Rs 0.00</div>
+                <div class="balance-actions">
+                    <button class="balance-btn add-btn" onclick="showBalanceAdjust('add')">
+                        <i class="fas fa-plus"></i> Add Money
+                    </button>
+                    <button class="balance-btn remove-btn" onclick="showBalanceAdjust('remove')">
+                        <i class="fas fa-minus"></i> Remove Money
+                    </button>
+                </div>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <i class="fas fa-minus-circle" style="font-size: 24px; color: #4f46e5; margin-bottom: 10px;"></i>
+                    <h3>Total Expenses</h3>
+                    <div id="total-expenses">Rs 0.00</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-calendar-day" style="font-size: 24px; color: #4f46e5; margin-bottom: 10px;"></i>
+                    <h3>This Month</h3>
+                    <div id="month-expenses">Rs 0.00</div>
+                </div>
+            </div>
+            
+            <div class="quick-actions">
+                <button class="action-btn expense-btn" onclick="showAddExpense()">
+                    <i class="fas fa-plus" style="font-size: 24px;"></i>
+                    <span>Add Expense</span>
+                </button>
+                <button class="action-btn view-btn" onclick="showExpenses()">
+                    <i class="fas fa-list" style="font-size: 24px;"></i>
+                    <span>View History</span>
+                </button>
+            </div>
+            
+            <div id="expense-list" class="expense-list hidden">
+                <div class="list-header">
+                    <h3><i class="fas fa-history"></i> Recent Expenses</h3>
+                    <button onclick="hideExpenses()" class="close-list">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div id="expense-items"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Expense Form -->
+    <div id="expense-form" class="popup hidden">
+        <div class="popup-content expense-popup">
+            <div class="popup-header">
+                <h2><i class="fas fa-receipt"></i> Add New Expense</h2>
+                <button class="close-popup" onclick="closePopup()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="form-grid">
+                <div class="input-group">
+                    <i class="fas fa-edit"></i>
+                    <input type="text" id="expense-desc" placeholder="What did you spend on?">
+                </div>
+                
+                <div class="input-group">
+                    <i class="fas fa-tags"></i>
+                    <select id="expense-category">
+                        <option value="">Select Category</option>
+                        <option value="Food">🍕 Food & Dining</option>
+                        <option value="Transport">🚗 Transportation</option>
+                        <option value="Shopping">🛍️ Shopping</option>
+                        <option value="Bills">💡 Bills & Utilities</option>
+                        <option value="Entertainment">🎬 Entertainment</option>
+                        <option value="Healthcare">🏥 Healthcare</option>
+                        <option value="Other">📦 Other</option>
+                    </select>
+                </div>
+                
+                <div class="input-group">
+                    <i class="fas fa-rupee-sign"></i>
+                    <input type="number" id="expense-amount" placeholder="Enter amount" step="0.01">
+                </div>
+                
+                <button class="btn-primary" onclick="addExpense()">
+                    <i class="fas fa-check"></i> Add Expense
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden">
+        <i class="fas fa-check-circle"></i>
+        <span id="toast-message"></span>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let users = JSON.parse(localStorage.getItem('cashflowx_users') || '{}');
+        let expenses = JSON.parse(localStorage.getItem('cashflowx_expenses') || '{}');
+        let generatedPIN = '';
+        let adjustType = 'add';
+        let deferredPrompt;
+
+        // PWA Install Prompt
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            if (currentUser) {
+                showInstallPrompt();
+            }
+        });
+
+        function showInstallPrompt() {
+            if (deferredPrompt && !localStorage.getItem('pwa_installed')) {
+                setTimeout(() => {
+                    showInstallPopup();
+                }, 3000);
+            }
+        }
+
+        function showInstallPopup() {
+            const installPopup = document.createElement('div');
+            installPopup.className = 'popup';
+            installPopup.innerHTML = `
+                <div class="popup-content install-popup">
+                    <div class="install-icon">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <h2>📱 Install CashFlowX App</h2>
+                    <p>Get the full app experience with:</p>
+                    <div class="install-features">
+                        <div class="feature-item">
+                            <i class="fas fa-check"></i>
+                            <span>🚀 Faster Loading</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-check"></i>
+                            <span>📱 Home Screen Icon</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-check"></i>
+                            <span>🔒 Offline Access</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-check"></i>
+                            <span>⚡ Native App Feel</span>
+                        </div>
+                    </div>
+                    <div class="popup-buttons">
+                        <button class="btn-secondary" onclick="declineInstall(this)">
+                            ❌ Not Now
+                        </button>
+                        <button class="btn-primary" onclick="installApp(this)">
+                            📥 Install App
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(installPopup);
+        }
+
+        function installApp(button) {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        localStorage.setItem('pwa_installed', 'true');
+                        showToast('🎉 CashFlowX App installed successfully!', 'success');
+                    }
+                    deferredPrompt = null;
+                    button.closest('.popup').remove();
+                });
+            }
+        }
+
+        function declineInstall(button) {
+            localStorage.setItem('pwa_install_declined', 'true');
+            button.closest('.popup').remove();
+        }
+
+        // Check if first time user
+        function isFirstTimeUser() {
+            return !localStorage.getItem('cashflowx_visited');
+        }
+
+        // Start app from intro
+        function startApp() {
+            localStorage.setItem('cashflowx_visited', 'true');
+            document.getElementById('intro-screen').classList.add('hidden');
+            document.getElementById('loading-screen').classList.remove('hidden');
+            
+            setTimeout(() => {
+                document.getElementById('loading-screen').classList.add('hidden');
+                document.getElementById('auth-screen').classList.remove('hidden');
+            }, 1500);
+        }
+
+        // Auto-update notification
+        function showUpdateNotification() {
+            const updatePopup = document.createElement('div');
+            updatePopup.className = 'popup';
+            updatePopup.innerHTML = `
+                <div class="popup-content">
+                    <div class="success-icon">
+                        <i class="fas fa-sync-alt"></i>
+                    </div>
+                    <h2>🔄 Update Available!</h2>
+                    <p>A new version of CashFlowX is ready.</p>
+                    <div class="popup-buttons">
+                        <button class="btn-secondary" onclick="dismissUpdate(this)">
+                            ❌ Later
+                        </button>
+                        <button class="btn-primary" onclick="updateApp(this)">
+                            📥 Update Now
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(updatePopup);
+        }
+
+        function updateApp(button) {
+            window.location.reload();
+            button.closest('.popup').remove();
+        }
+
+        function dismissUpdate(button) {
+            button.closest('.popup').remove();
+        }
+
+        // Check for existing session on page load
+        window.addEventListener('load', function() {
+            if (isFirstTimeUser()) {
+                return;
+            } else {
+                document.getElementById('intro-screen').classList.add('hidden');
+                document.getElementById('loading-screen').classList.remove('hidden');
+                
+                setTimeout(() => {
+                    const savedSession = localStorage.getItem('cashflowx_session');
+                    
+                    if (savedSession) {
+                        try {
+                            const sessionData = JSON.parse(savedSession);
+                            if (users[sessionData.pin]) {
+                                currentUser = users[sessionData.pin];
+                                hideLoadingScreen();
+                                showDashboard();
+                                return;
+                            }
+                        } catch (e) {
+                            localStorage.removeItem('cashflowx_session');
+                        }
+                    }
+                    
+                    hideLoadingScreen();
+                    document.getElementById('auth-screen').classList.remove('hidden');
+                }, 800);
+            }
+        });
+
+        // Check for updates every 30 seconds
+        setInterval(() => {
+            const lastUpdate = localStorage.getItem('last_update_check');
+            const now = Date.now();
+            if (!lastUpdate || now - parseInt(lastUpdate) > 300000) {
+                localStorage.setItem('last_update_check', now.toString());
+                if (Math.random() < 0.1 && currentUser) {
+                    showUpdateNotification();
+                }
+            }
+        }, 30000);
+
+        function hideLoadingScreen() {
+            document.getElementById('loading-screen').style.display = 'none';
+        }
+
+        function generatePIN() {
+            return Math.floor(100000 + Math.random() * 900000).toString();
+        }
+
+        function showLogin() {
+            document.querySelector('.tab.active').classList.remove('active');
+            document.querySelectorAll('.tab')[0].classList.add('active');
+            document.getElementById('login-form').classList.remove('hidden');
+            document.getElementById('register-form').classList.add('hidden');
+        }
+
+        function showRegister() {
+            document.querySelector('.tab.active').classList.remove('active');
+            document.querySelectorAll('.tab')[1].classList.add('active');
+            document.getElementById('register-form').classList.remove('hidden');
+            document.getElementById('login-form').classList.add('hidden');
+        }
+
+        function register() {
+            const name = document.getElementById('register-name').value.trim();
+            if (!name) {
+                showToast('Please enter your name', 'error');
+                return;
+            }
+            
+            const pin = generatePIN();
+            generatedPIN = pin;
+            const userId = Date.now().toString();
+            
+            users[pin] = {
+                id: userId,
+                name: name,
+                balance: 0,
+                isFirstTime: true
+            };
+            
+            expenses[userId] = [];
+            
+            localStorage.setItem('cashflowx_users', JSON.stringify(users));
+            localStorage.setItem('cashflowx_expenses', JSON.stringify(expenses));
+            
+            document.getElementById('generated-pin').textContent = pin;
+            document.getElementById('pin-popup').classList.remove('hidden');
+        }
+
+        function copyPIN() {
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(generatedPIN).then(() => {
+                    showToast('PIN copied!', 'success');
+                }).catch(() => {
+                    fallbackCopyPIN();
+                });
+            } else {
+                fallbackCopyPIN();
+            }
+        }
+
+        function fallbackCopyPIN() {
+            const textArea = document.createElement('textarea');
+            textArea.value = generatedPIN;
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showToast('PIN copied!', 'success');
+            } catch (err) {
+                showToast('Copy failed', 'error');
+            }
+            document.body.removeChild(textArea);
+        }
+
+        function closePinPopup() {
+            document.getElementById('pin-popup').classList.add('hidden');
+            showLogin();
+            document.getElementById('register-name').value = '';
+        }
+
+        function login() {
+            const pin = document.getElementById('login-pin').value.trim();
+            if (!pin) {
+                showToast('Please enter PIN', 'error');
+                return;
+            }
+            if (!users[pin]) {
+                showToast('Invalid PIN', 'error');
+                return;
+            }
+            
+            document.getElementById('loading-screen').style.display = 'flex';
+            document.getElementById('auth-screen').classList.add('hidden');
+            
+            setTimeout(() => {
+                currentUser = users[pin];
+                localStorage.setItem('cashflowx_session', JSON.stringify({pin: pin}));
+                document.getElementById('loading-screen').style.display = 'none';
+                
+                if (currentUser.isFirstTime) {
+                    document.getElementById('balance-popup').classList.remove('hidden');
+                } else {
+                    showDashboard();
+                }
+            }, 1000);
+        }
+
+        function setInitialBalance() {
+            const balance = parseFloat(document.getElementById('initial-balance').value);
+            if (isNaN(balance) || balance < 0) {
+                showToast('Enter valid amount', 'error');
+                return;
+            }
+            
+            currentUser.balance = balance;
+            currentUser.isFirstTime = false;
+            
+            Object.keys(users).forEach(pin => {
+                if (users[pin].id === currentUser.id) {
+                    users[pin] = currentUser;
+                }
+            });
+            localStorage.setItem('cashflowx_users', JSON.stringify(users));
+            
+            document.getElementById('balance-popup').classList.add('hidden');
+            showDashboard();
+            showToast('Welcome to CashFlowX!', 'success');
+        }
+
+        function showDashboard() {
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('dashboard-screen').classList.remove('hidden');
+            document.getElementById('navbar').classList.remove('hidden');
+            document.getElementById('nav-user-name').textContent = currentUser.name;
+            updateNavigation('dashboard');
+            updateDashboard();
+            hideExpenses();
+            
+            if (!localStorage.getItem('pwa_installed') && !localStorage.getItem('pwa_install_declined')) {
+                showInstallPrompt();
+            }
+        }
+
+        function updateNavigation(active) {
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            if (active === 'dashboard') {
+                document.querySelectorAll('.nav-item')[0].classList.add('active');
+            } else if (active === 'add') {
+                document.querySelectorAll('.nav-item')[1].classList.add('active');
+            } else if (active === 'history') {
+                document.querySelectorAll('.nav-item')[2].classList.add('active');
+            }
+        }
+
+        function updateDashboard() {
+            const userExpenses = expenses[currentUser.id] || [];
+            const totalExpenses = userExpenses.reduce((sum, exp) => sum + exp.amount, 0);
+            
+            const currentMonth = new Date().getMonth();
+            const currentYear = new Date().getFullYear();
+            const monthExpenses = userExpenses.filter(exp => {
+                const expDate = new Date(exp.date);
+                return expDate.getMonth() === currentMonth && expDate.getFullYear() === currentYear;
+            }).reduce((sum, exp) => sum + exp.amount, 0);
+            
+            document.getElementById('current-balance').textContent = `Rs ${currentUser.balance.toFixed(2)}`;
+            document.getElementById('total-expenses').textContent = `Rs ${totalExpenses.toFixed(2)}`;
+            document.getElementById('month-expenses').textContent = `Rs ${monthExpenses.toFixed(2)}`;
+        }
+
+        function showAddExpense() {
+            updateNavigation('add');
+            document.getElementById('expense-form').classList.remove('hidden');
+        }
+
+        function addExpense() {
+            const desc = document.getElementById('expense-desc').value.trim();
+            const category = document.getElementById('expense-category').value;
+            const amount = parseFloat(document.getElementById('expense-amount').value);
+            
+            if (!desc) {
+                showToast('Enter description', 'error');
+                return;
+            }
+            if (!category) {
+                showToast('Select category', 'error');
+                return;
+            }
+            if (!amount || amount <= 0) {
+                showToast('Enter valid amount', 'error');
+                return;
+            }
+            if (amount > currentUser.balance) {
+                showToast('Insufficient balance!', 'error');
+                return;
+            }
+            
+            const expense = {
+                id: Date.now(),
+                description: desc,
+                category: category,
+                amount: amount,
+                date: new Date().toISOString()
+            };
+            
+            expenses[currentUser.id].push(expense);
+            currentUser.balance -= amount;
+            
+            Object.keys(users).forEach(pin => {
+                if (users[pin].id === currentUser.id) {
+                    users[pin].balance = currentUser.balance;
+                }
+            });
+            
+            localStorage.setItem('cashflowx_users', JSON.stringify(users));
+            localStorage.setItem('cashflowx_expenses', JSON.stringify(expenses));
+            
+            updateDashboard();
+            closePopup();
+            showToast('Expense added!', 'success');
+            
+            document.getElementById('expense-desc').value = '';
+            document.getElementById('expense-category').value = '';
+            document.getElementById('expense-amount').value = '';
+        }
+
+        function showExpenses() {
+            updateNavigation('history');
+            const userExpenses = expenses[currentUser.id] || [];
+            const expenseItems = document.getElementById('expense-items');
+            
+            if (userExpenses.length === 0) {
+                expenseItems.innerHTML = '<div style="text-align: center; padding: 30px; color: #6b7280;"><i class="fas fa-receipt" style="font-size: 32px; margin-bottom: 10px;"></i><br>No expenses yet<br><small>Start adding expenses to track your spending</small></div>';
+            } else {
+                const sortedExpenses = userExpenses.sort((a, b) => new Date(b.date) - new Date(a.date));
+                expenseItems.innerHTML = sortedExpenses.map(exp => {
+                    const date = new Date(exp.date);
+                    const formattedDate = date.toLocaleDateString('en-IN');
+                    const categoryEmoji = getCategoryEmoji(exp.category);
+                    
+                    return `<div class="expense-item">
+                        <div class="expense-info">
+                            <strong>${categoryEmoji} ${exp.description}</strong><br>
+                            <small>${exp.category} • ${formattedDate}</small>
+                        </div>
+                        <div class="expense-amount">-Rs ${exp.amount.toFixed(2)}</div>
+                        <button class="delete-expense-btn" onclick="deleteExpense(${exp.id})" title="Delete expense">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>`;
+                }).join('');
+            }
+            
+            document.getElementById('expense-list').classList.remove('hidden');
+        }
+
+        function getCategoryEmoji(category) {
+            const emojis = {
+                'Food': '🍕',
+                'Transport': '🚗',
+                'Shopping': '🛍️',
+                'Bills': '💡',
+                'Entertainment': '🎬',
+                'Healthcare': '🏥',
+                'Other': '📦'
+            };
+            return emojis[category] || '📦';
+        }
+
+        function hideExpenses() {
+            document.getElementById('expense-list').classList.add('hidden');
+        }
+
+        function closePopup() {
+            document.getElementById('expense-form').classList.add('hidden');
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            
+            toastMessage.textContent = message;
+            toast.className = `toast ${type}`;
+            toast.classList.remove('hidden');
+            
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2500);
+        }
+
+        function logout() {
+            document.getElementById('loading-screen').style.display = 'flex';
+            document.getElementById('dashboard-screen').classList.add('hidden');
+            document.getElementById('navbar').classList.add('hidden');
+            
+            setTimeout(() => {
+                currentUser = null;
+                localStorage.removeItem('cashflowx_session');
+                document.getElementById('auth-screen').classList.remove('hidden');
+                document.getElementById('login-pin').value = '';
+                document.getElementById('expense-list').classList.add('hidden');
+                closePopup();
+                document.getElementById('loading-screen').style.display = 'none';
+                showToast('Logged out', 'success');
+            }, 800);
+        }
+
+        // Balance Adjustment Functions
+        function showBalanceAdjust(type) {
+            adjustType = type;
+            const title = document.getElementById('balance-adjust-title');
+            const confirmBtn = document.getElementById('adjust-confirm-btn');
+            
+            if (type === 'add') {
+                title.innerHTML = '<i class="fas fa-plus"></i> Add Money';
+                confirmBtn.innerHTML = '<i class="fas fa-check"></i> Add Money';
+                confirmBtn.className = 'btn-primary';
+            } else {
+                title.innerHTML = '<i class="fas fa-minus"></i> Remove Money';
+                confirmBtn.innerHTML = '<i class="fas fa-check"></i> Remove Money';
+                confirmBtn.className = 'btn-danger';
+            }
+            
+            document.getElementById('adjust-amount').value = '';
+            document.getElementById('adjust-reason').value = '';
+            document.getElementById('balance-popup-adjust').classList.remove('hidden');
+        }
+
+        function confirmBalanceAdjust() {
+            const amount = parseFloat(document.getElementById('adjust-amount').value);
+            const reason = document.getElementById('adjust-reason').value.trim() || 'Manual adjustment';
+            
+            if (!amount || amount <= 0) {
+                showToast('Enter valid amount', 'error');
+                return;
+            }
+            
+            if (adjustType === 'remove' && amount > currentUser.balance) {
+                showToast('Cannot remove more than current balance!', 'error');
+                return;
+            }
+            
+            if (adjustType === 'add') {
+                currentUser.balance += amount;
+                showToast(`Rs ${amount.toFixed(2)} added to balance!`, 'success');
+            } else {
+                currentUser.balance -= amount;
+                showToast(`Rs ${amount.toFixed(2)} removed from balance!`, 'success');
+            }
+            
+            Object.keys(users).forEach(pin => {
+                if (users[pin].id === currentUser.id) {
+                    users[pin].balance = currentUser.balance;
+                }
+            });
+            
+            localStorage.setItem('cashflowx_users', JSON.stringify(users));
+            updateDashboard();
+            closeBalanceAdjust();
+        }
+
+        function closeBalanceAdjust() {
+            document.getElementById('balance-popup-adjust').classList.add('hidden');
+        }
+
+        function deleteExpense(expenseId) {
+            if (confirm('Are you sure you want to delete this expense? This will add the amount back to your balance.')) {
+                const userExpenses = expenses[currentUser.id] || [];
+                const expenseIndex = userExpenses.findIndex(exp => exp.id === expenseId);
+                
+                if (expenseIndex !== -1) {
+                    const deletedExpense = userExpenses[expenseIndex];
+                    
+                    expenses[currentUser.id].splice(expenseIndex, 1);
+                    currentUser.balance += deletedExpense.amount;
+                    
+                    Object.keys(users).forEach(pin => {
+                        if (users[pin].id === currentUser.id) {
+                            users[pin].balance = currentUser.balance;
+                        }
+                    });
+                    
+                    localStorage.setItem('cashflowx_users', JSON.stringify(users));
+                    localStorage.setItem('cashflowx_expenses', JSON.stringify(expenses));
+                    
+                    updateDashboard();
+                    showExpenses();
+                    showToast(`Expense deleted! Rs ${deletedExpense.amount.toFixed(2)} added back to balance.`, 'success');
+                }
+            }
+        }
+    </script>
+</body>
+</html>

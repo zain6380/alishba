@@ -1,0 +1,60 @@
+{
+  "name": "cashflowx",
+  "version": "2.0.0",
+  "description": "Smart Expense Manager - Progressive Web App",
+  "main": "index.html",
+  "scripts": {
+    "start": "python server.py",
+    "serve": "python -m http.server 8000",
+    "dev": "python server.py 3000",
+    "build": "echo 'No build process needed - static files'",
+    "deploy": "echo 'Deploy to your preferred hosting service'"
+  },
+  "keywords": [
+    "expense-tracker",
+    "pwa",
+    "mobile-app",
+    "finance",
+    "budget",
+    "money-management"
+  ],
+  "author": "CashFlowX Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/cashflowx.git"
+  },
+  "bugs": {
+    "url": "https://github.com/yourusername/cashflowx/issues"
+  },
+  "homepage": "https://yourusername.github.io/cashflowx",
+  "engines": {
+    "python": ">=3.6"
+  },
+  "pwa": {
+    "name": "CashFlowX",
+    "short_name": "CashFlowX",
+    "theme_color": "#4f46e5",
+    "background_color": "#ffffff",
+    "display": "standalone",
+    "orientation": "portrait",
+    "scope": "/",
+    "start_url": "/"
+  },
+  "features": [
+    "PIN-based Authentication",
+    "Expense Tracking",
+    "Balance Management",
+    "PDF Reports",
+    "Offline Support",
+    "Auto Updates",
+    "Mobile Optimized",
+    "Responsive Design"
+  ],
+  "browser_support": {
+    "chrome": ">=60",
+    "firefox": ">=55",
+    "safari": ">=11",
+    "edge": ">=79"
+  }
+}

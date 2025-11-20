@@ -1,0 +1,26 @@
+{
+  "name": "CashFlowX - Personal Expense Manager",
+  "short_name": "CashFlowX",
+  "description": "Smart expense tracking and money management app",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#4f46e5",
+  "theme_color": "#4f46e5",
+  "orientation": "portrait",
+  "scope": "./",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' fill='%234f46e5'/><path fill='white' d='M128 64C92.7 64 64 92.7 64 128V384c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V224c0-35.3-28.7-64-64-64H144c-8.8 0-16-7.2-16-16s7.2-16 16-16H384c17.7 0 32-14.3 32-32s-14.3-32-32-32H128zM352 304a32 32 0 1 1 0 64 32 32 0 1 1 0-64z'/></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' fill='%234f46e5'/><path fill='white' d='M128 64C92.7 64 64 92.7 64 128V384c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V224c0-35.3-28.7-64-64-64H144c-8.8 0-16-7.2-16-16s7.2-16 16-16H384c17.7 0 32-14.3 32-32s-14.3-32-32-32H128zM352 304a32 32 0 1 1 0 64 32 32 0 1 1 0-64z'/></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml"
+    }
+  ],
+  "categories": ["finance", "productivity", "utilities"],
+  "lang": "en",
+  "dir": "ltr"
+}

@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CashFlowX - Expense Manager</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><path fill='%23007bff' d='M64 32C28.7 32 0 60.7 0 96V416c0 35.3 28.7 64 64 64H448c35.3 0 64-28.7 64-64V192c0-35.3-28.7-64-64-64H80c-8.8 0-16-7.2-16-16s7.2-16 16-16H448c17.7 0 32-14.3 32-32s-14.3-32-32-32H64zM416 272a32 32 0 1 1 0 64 32 32 0 1 1 0-64z'/></svg>">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="CashFlowX">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Intro Screen -->
+    <div id="intro-screen" class="intro-screen">
+        <div class="intro-content">
+            <div class="intro-logo">
+                <i class="fas fa-wallet"></i>
+            </div>
+            <h1 class="intro-title">CashFlowX</h1>
+            <p class="intro-subtitle">Smart Expense Management</p>
+            <div class="intro-features">
+                <div class="feature-item">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Track Expenses</span>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-mobile-alt"></i>
+                    <span>Mobile Ready</span>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-file-pdf"></i>
+                    <span>PDF Reports</span>
+                </div>
+            </div>
+            <button class="intro-btn" onclick="startApp()">
+                <i class="fas fa-arrow-right"></i> Get Started
+            </button>
+        </div>
+    </div>
+
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="loading-screen hidden">
+        <div class="loading-content">
+            <i class="fas fa-wallet loading-icon"></i>
+            <h2>CashFlowX</h2>
+            <p id="loading-text" class="loading-text">Loading...</p>
+            <div class="loading-spinner"></div>
+        </div>
+    </div>
+
+    <!-- Login/Register Screen -->
+    <div id="auth-screen" class="screen hidden">
+        <div class="auth-container">
+            <div class="logo">
+                <i class="fas fa-wallet"></i>
+                <h1>CashFlowX</h1>
+                <p>Smart Expense Management</p>
+            </div>
+            <div class="auth-tabs">
+                <button class="tab active" onclick="showLogin()">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </button>
+                <button class="tab" onclick="showRegister()">
+                    <i class="fas fa-user-plus"></i> Register
+                </button>
+            </div>
+            
+            <div id="login-form" class="form-container">
+                <div class="input-group">
+                    <i class="fas fa-key"></i>
+                    <input type="text" id="login-pin" placeholder="Enter your 6-digit PIN" maxlength="6">
+                </div>
+                <button class="btn-primary" onclick="login()">
+                    <i class="fas fa-arrow-right"></i> Login
+                </button>
+            </div>
+            
+            <div id="register-form" class="form-container hidden">
+                <div class="input-group">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="register-name" placeholder="Enter your full name">
+                </div>
+                <button class="btn-primary" onclick="register()">
+                    <i class="fas fa-plus"></i> Create Account
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PIN Success Popup -->
+    <div id="pin-popup" class="popup hidden">
+        <div class="popup-content success-popup">
+            <div class="success-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h2>Account Created Successfully!</h2>
+            <p>Your unique PIN is:</p>
+            <div class="pin-display">
+                <span id="generated-pin"></span>
+                <button class="copy-btn" onclick="copyPIN()">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+            <div class="pin-warning">
+                <i class="fas fa-exclamation-triangle"></i>
+                Save this PIN safely. You'll need it to access your account.
+            </div>
+            <button class="btn-primary" onclick="closePinPopup()">Continue to Login</button>
+        </div>
+    </div>
+
+    <!-- Initial Balance Popup -->
+    <div id="balance-popup" class="popup hidden">
+        <div class="popup-content welcome-popup">
+            <div class="welcome-icon">
+                <i class="fas fa-hand-wave"></i>
+            </div>
+            <h2>Welcome to CashFlowX!</h2>
+            <p>Let's set up your account. Enter your current balance:</p>
+            <div class="input-group">
+                <i class="fas fa-rupee-sign"></i>
+                <input type="number" id="initial-balance" placeholder="Enter your current balance" step="0.01">
+            </div>
+            <div class="balance-tips">
+                <i class="fas fa-lightbulb"></i>
+                <small>This helps us track your spending accurately</small>
+            </div>
+            <button class="btn-primary" onclick="setInitialBalance()">
+                <i class="fas fa-rocket"></i> Start Managing
+            </button>
+        </div>
+    </div>
+
+    <!-- Balance Adjust Popup -->
+    <div id="balance-popup-adjust" class="popup hidden">
+        <div class="popup-content balance-adjust-popup">
+            <div class="popup-header">
+                <h2 id="balance-adjust-title"><i class="fas fa-plus"></i> Add Money</h2>
+                <button class="close-popup" onclick="closeBalanceAdjust()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="input-group">
+                <i class="fas fa-rupee-sign"></i>
+                <input type="number" id="adjust-amount" placeholder="Enter amount" step="0.01">
+            </div>
+            <div class="input-group">
+                <i class="fas fa-edit"></i>
+                <input type="text" id="adjust-reason" placeholder="Reason (optional)">
+            </div>
+            <button class="btn-primary" id="adjust-confirm-btn" onclick="confirmBalanceAdjust()">
+                <i class="fas fa-check"></i> Confirm
+            </button>
+        </div>
+    </div>
+
+    <!-- Navigation Bar -->
+    <nav id="navbar" class="navbar hidden">
+        <div class="nav-brand">
+            <i class="fas fa-wallet"></i>
+            <span>CashFlowX</span>
+        </div>
+        <div class="nav-menu">
+            <button class="nav-item active" onclick="showDashboard()">
+                <i class="fas fa-home"></i>
+                <span>Dashboard</span>
+            </button>
+            <button class="nav-item" onclick="showAddExpense()">
+                <i class="fas fa-plus"></i>
+                <span>Add Expense</span>
+            </button>
+            <button class="nav-item" onclick="showExpenses()">
+                <i class="fas fa-history"></i>
+                <span>History</span>
+            </button>
+            <button class="nav-item" onclick="generatePDF()">
+                <i class="fas fa-file-pdf"></i>
+                <span>PDF</span>
+            </button>
+        </div>
+        <div class="nav-user">
+            <div class="user-info">
+                <i class="fas fa-user-circle"></i>
+                <span id="nav-user-name"></span>
+            </div>
+            <button class="logout-btn" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Dashboard -->
+    <div id="dashboard-screen" class="screen hidden">
+        <div class="dashboard-content">
+            <!-- Welcome Header -->
+            <div class="welcome-header">
+                <div class="welcome-text">
+                    <h1>Welcome back! 👋</h1>
+                    <p>Here's your financial overview</p>
+                </div>
+                <div class="date-info">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span id="current-date"></span>
+                </div>
+            </div>
+
+            <div class="balance-card">
+                <div class="balance-header">
+                    <div class="balance-icon">
+                        <i class="fas fa-wallet"></i>
+                    </div>
+                    <div class="balance-info">
+                        <h2>Available Balance</h2>
+                        <p>Your current spending power</p>
+                    </div>
+                </div>
+                <div class="balance-amount">
+                    <div id="current-balance">Rs 0.00</div>
+                    <div class="balance-trend">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>+2.5% from last month</span>
+                    </div>
+                </div>
+                <div class="balance-actions">
+                    <button class="balance-btn add-btn" onclick="showBalanceAdjust('add')">
+                        <i class="fas fa-plus"></i>
+                        <span>Add Money</span>
+                    </button>
+                    <button class="balance-btn remove-btn" onclick="showBalanceAdjust('remove')">
+                        <i class="fas fa-minus"></i>
+                        <span>Remove Money</span>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card expenses-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>Total Expenses</h3>
+                        <div class="stat-value" id="total-expenses">Rs 0.00</div>
+                        <div class="stat-change negative">
+                            <i class="fas fa-arrow-down"></i>
+                            <span>-5.2% this week</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-card month-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-calendar-month"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>This Month</h3>
+                        <div class="stat-value" id="month-expenses">Rs 0.00</div>
+                        <div class="stat-change">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>+12% vs last month</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-card savings-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-piggy-bank"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>Savings Goal</h3>
+                        <div class="stat-value">Rs 5,000</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 65%"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-card transactions-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-receipt"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>Transactions</h3>
+                        <div class="stat-value" id="total-transactions">0</div>
+                        <div class="stat-change">
+                            <i class="fas fa-plus"></i>
+                            <span>3 this week</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="quick-actions">
+                <button class="action-btn expense-btn" onclick="showAddExpense()">
+                    <div class="action-icon">
+                        <i class="fas fa-plus"></i>
+                    </div>
+                    <div class="action-content">
+                        <span class="action-title">Add Expense</span>
+                        <span class="action-desc">Record new spending</span>
+                    </div>
+                </button>
+                <button class="action-btn view-btn" onclick="showExpenses()">
+                    <div class="action-icon">
+                        <i class="fas fa-history"></i>
+                    </div>
+                    <div class="action-content">
+                        <span class="action-title">View History</span>
+                        <span class="action-desc">See all transactions</span>
+                    </div>
+                </button>
+                <button class="action-btn report-btn" onclick="generatePDF()">
+                    <div class="action-icon">
+                        <i class="fas fa-chart-pie"></i>
+                    </div>
+                    <div class="action-content">
+                        <span class="action-title">Analytics</span>
+                        <span class="action-desc">View spending insights</span>
+                    </div>
+                </button>
+            </div>
+            
+            <div id="expense-list" class="expense-list hidden">
+                <div class="list-header">
+                    <h3><i class="fas fa-history"></i> Recent Expenses</h3>
+                    <button onclick="hideExpenses()" class="close-list">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div id="expense-items"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Expense Form -->
+    <div id="expense-form" class="popup hidden">
+        <div class="popup-content expense-popup">
+            <div class="popup-header">
+                <h2><i class="fas fa-receipt"></i> Add New Expense</h2>
+                <button class="close-popup" onclick="closePopup()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="form-grid">
+                <div class="input-group">
+                    <i class="fas fa-edit"></i>
+                    <input type="text" id="expense-desc" placeholder="What did you spend on?">
+                </div>
+                
+                <div class="input-group">
+                    <i class="fas fa-tags"></i>
+                    <select id="expense-category">
+                        <option value="">Select Category</option>
+                        <option value="Food">🍕 Food & Dining</option>
+                        <option value="Transport">🚗 Transportation</option>
+                        <option value="Shopping">🛍️ Shopping</option>
+                        <option value="Bills">💡 Bills & Utilities</option>
+                        <option value="Entertainment">🎬 Entertainment</option>
+                        <option value="Healthcare">🏥 Healthcare</option>
+                        <option value="Other">📦 Other</option>
+                    </select>
+                </div>
+                
+                <div class="input-group">
+                    <i class="fas fa-rupee-sign"></i>
+                    <input type="number" id="expense-amount" placeholder="Enter amount" step="0.01">
+                </div>
+            </div>
+            
+            <div class="popup-buttons">
+                <button class="btn-primary" onclick="addExpense()">
+                    <i class="fas fa-plus"></i> Add Expense
+                </button>
+                <button class="btn-secondary" onclick="closePopup()">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PDF Export Popup -->
+    <div id="pdf-popup" class="popup hidden">
+        <div class="popup-content">
+            <div class="popup-header">
+                <h2><i class="fas fa-file-pdf"></i> Export PDF Report</h2>
+                <button class="close-popup" onclick="closePDFPopup()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="pdf-section">
+                <div class="pdf-preview">
+                    <i class="fas fa-file-pdf pdf-icon"></i>
+                    <h3>Expense Report</h3>
+                    <p>Complete financial summary with all transactions</p>
+                </div>
+                
+                <div class="pdf-info">
+                    <div class="info-row">
+                        <span class="info-label">Format:</span>
+                        <span class="info-value">A4 PDF Document</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Content:</span>
+                        <span class="info-value">Complete Financial Statement</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Size:</span>
+                        <span class="info-value">Optimized for Print</span>
+                    </div>
+                </div>
+                
+                <button class="btn-primary" onclick="downloadPDF()">
+                    <i class="fas fa-download"></i> Download PDF
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden">
+        <i class="fas fa-check-circle"></i>
+        <span id="toast-message"></span>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
